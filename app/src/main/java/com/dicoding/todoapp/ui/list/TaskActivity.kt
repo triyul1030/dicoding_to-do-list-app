@@ -9,8 +9,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import androidx.paging.PagingData
+import androidx.paging.PagedList
 import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.dicoding.todoapp.R
 import com.dicoding.todoapp.data.Task
@@ -25,7 +26,6 @@ import com.google.android.material.snackbar.Snackbar
 class TaskActivity : AppCompatActivity() {
 
     private lateinit var recycler: RecyclerView
-    private lateinit var taskAdapter: TaskAdapter
     private lateinit var taskViewModel: TaskViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,20 +38,32 @@ class TaskActivity : AppCompatActivity() {
             startActivity(addIntent)
         }
 
-        //TODO 6 : Initiate RecyclerView with LayoutManager, Adapter, and update database when onCheckChange
+        //TODO 6 : Initiate RecyclerView with LayoutManager
+        recycler = findViewById(R.id.rv_task)
+        recycler.layoutManager = LinearLayoutManager(this)
 
         initAction()
 
         val factory = ViewModelFactory.getInstance(this)
         taskViewModel = ViewModelProvider(this, factory).get(TaskViewModel::class.java)
 
-        taskViewModel.tasks.observe(this, Observer(this::updateData))
+        taskViewModel.tasks.observe(this, Observer(this::showRecyclerView))
 
         //TODO 15 : Fixing bug : snackBar not show when task completed
+        taskViewModel.snackbarText.observe(this) { event ->
+            event.getContentIfNotHandled()?.let { messageId ->
+                showSnackBar(Event(messageId))
+            }
+        }
     }
 
-    private fun updateData(task: PagingData<Task>) {
-        //TODO 7 : Submit PagingData to adapter
+    private fun showRecyclerView(task: PagedList<Task>) {
+        //TODO 7 : Submit pagedList to adapter and update database when onCheckChange
+        val adapter = TaskAdapter { tasks, completed ->
+            taskViewModel.completeTask(tasks, completed)
+        }
+        adapter.submitList(task)
+        recycler.adapter = adapter
     }
 
     private fun showSnackBar(eventMessage: Event<Int>) {

@@ -1,7 +1,7 @@
 package com.dicoding.todoapp.ui.list
 
 import androidx.lifecycle.*
-import androidx.paging.PagingData
+import androidx.paging.PagedList
 import com.dicoding.todoapp.R
 import com.dicoding.todoapp.data.Task
 import com.dicoding.todoapp.data.TaskRepository
@@ -13,7 +13,7 @@ class TaskViewModel(private val taskRepository: TaskRepository) : ViewModel() {
 
     private val _filter = MutableLiveData<TasksFilterType>()
 
-    val tasks: LiveData<PagingData<Task>> = _filter.switchMap {
+    val tasks: LiveData<PagedList<Task>> = _filter.switchMap {
         taskRepository.getTasks(it)
     }
 
@@ -40,6 +40,12 @@ class TaskViewModel(private val taskRepository: TaskRepository) : ViewModel() {
     fun deleteTask(task: Task) {
         viewModelScope.launch {
             taskRepository.deleteTask(task)
+        }
+    }
+
+    fun addTask(task: Task){
+        viewModelScope.launch {
+            taskRepository.insertTask(task)
         }
     }
 }

@@ -1,7 +1,7 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.kotlin.android)
-    alias(libs.plugins.google.devtools.ksp)
+    id ("com.android.application")
+    id ("kotlin-android")
+    id ("com.google.devtools.ksp")
 }
 
 android {
@@ -44,31 +44,52 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
+    ext {
+        set("kotlin_version", "1.9.10")
 
-    implementation(libs.androidx.lifecycle.viewmodel)
-    implementation(libs.androidx.lifecycle.livedata)
+        set("core_version", "1.12.0")
+        set("appcompat_version", "1.6.1")
+        set("material_version", "1.10.0")
+        set("constraint_version", "2.1.4")
 
-    implementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.paging)
-    ksp(libs.room.compiler)
+        set("junit_version", "4.13.2")
+        set("ext_junit_version", "1.1.5")
+        set("espresso_version", "3.5.1")
+        set("runner_version", "1.2.0")
 
-    implementation(libs.androidx.work.ktx)
-    implementation(libs.androidx.preference.ktx)
-    implementation(libs.androidx.paging3.ktx)
+        set("room_version", "2.6.0")
+        set("arch_lifecycle_version", "2.6.2")
+        set("lifecycle_version", "2.6.1")
+        set("work_version", "2.8.1")
+        set("preference_version", "1.2.1")
+        set("paging_version", "2.1.2")
+    }
 
-    androidTestImplementation(libs.androidx.espresso.intents)
-    androidTestImplementation(libs.androidx.espresso.contrib)
-    androidTestImplementation(libs.androidx.test.runner)
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:${extra["kotlin_version"]}")
+    implementation("androidx.core:core-ktx:${extra["core_version"]}")
+    implementation("androidx.appcompat:appcompat:${extra["appcompat_version"]}")
+    implementation("com.google.android.material:material:${extra["material_version"]}")
+    implementation("androidx.constraintlayout:constraintlayout:${extra["constraint_version"]}")
 
-    androidTestUtil(libs.androidx.test.orchestrator)
-    androidTestImplementation(libs.kaspresso)
+    testImplementation("junit:junit:${extra["junit_version"]}")
+    androidTestImplementation("androidx.test.ext:junit:${extra["ext_junit_version"]}")
+    androidTestImplementation("androidx.test.espresso:espresso-core:${extra["espresso_version"]}")
+    androidTestImplementation("androidx.test.espresso:espresso-intents:${extra["espresso_version"]}")
+    androidTestImplementation("androidx.test.espresso:espresso-contrib:${extra["espresso_version"]}")
+    androidTestImplementation("androidx.test:runner:${extra["runner_version"]}")
+
+    implementation("androidx.room:room-runtime:${extra["room_version"]}")
+    ksp("androidx.room:room-compiler:${extra["room_version"]}")
+    implementation("androidx.room:room-ktx:${extra["room_version"]}")
+
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:${extra["arch_lifecycle_version"]}")
+    implementation("androidx.lifecycle:lifecycle-livedata-ktx:${extra["arch_lifecycle_version"]}")
+
+    implementation("androidx.work:work-runtime-ktx:${extra["work_version"]}")
+    implementation("androidx.preference:preference-ktx:${extra["preference_version"]}")
+
+    implementation("androidx.paging:paging-runtime-ktx:${extra["paging_version"]}")
+
+    androidTestUtil("androidx.test:orchestrator:1.4.2")
+    androidTestImplementation("com.kaspersky.android-components:kaspresso:1.5.3")
 }

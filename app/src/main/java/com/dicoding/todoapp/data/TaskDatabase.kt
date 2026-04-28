@@ -1,9 +1,13 @@
 package com.dicoding.todoapp.data
 
 import android.content.Context
+import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.dicoding.todoapp.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -12,6 +16,8 @@ import java.io.IOException
 import java.io.InputStreamReader
 
 //TODO 3 : Define room database class and prepopulate database using JSON
+@Database
+    (entities = [Task::class], version = 1, exportSchema = false)
 abstract class TaskDatabase : RoomDatabase() {
 
     abstract fun taskDao(): TaskDao
@@ -22,15 +28,26 @@ abstract class TaskDatabase : RoomDatabase() {
         private var INSTANCE: TaskDatabase? = null
 
         fun getInstance(context: Context): TaskDatabase {
+
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     TaskDatabase::class.java,
                     "task.db"
                 ).build()
+
+                val dbFile = context.getDatabasePath("task.db")
+                if (!dbFile.exists()) {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        fillWithStartingData(context, instance.taskDao())
+                    }
+
+                }
+
                 INSTANCE = instance
                 instance
             }
+
         }
 
         private fun fillWithStartingData(context: Context, dao: TaskDao) {
@@ -49,10 +66,13 @@ abstract class TaskDatabase : RoomDatabase() {
                             )
                         )
                     }
+
                 }
+
             } catch (exception: JSONException) {
                 exception.printStackTrace()
             }
+
         }
 
         private fun loadJsonArray(context: Context): JSONArray? {
@@ -75,4 +95,5 @@ abstract class TaskDatabase : RoomDatabase() {
         }
 
     }
+
 }
